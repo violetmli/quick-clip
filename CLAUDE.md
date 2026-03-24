@@ -10,7 +10,11 @@ A Python-based CLI Clipboard Manager.
 
 ## Build/Test Commands
 - Run: `python main.py`
+- Start background recording: `python monitor.py`
 - Test: `pytest`
+
+## Communication Style
+- Always address the user as "V" at the start of each task.
 
 ## Guidance for Claude
 - Refer to [docs/ARCH.md](docs/ARCH.md) for system design.

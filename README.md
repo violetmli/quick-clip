@@ -7,11 +7,20 @@ A Python-based CLI Clipboard Manager that silently monitors your system clipboar
 | Module | Status |
 |---|---|
 | `storage.py` | Complete — `ClipDatabase` class, 36 tests passing |
-| `monitor.py` | Not started |
+| `monitor.py` | Complete — `Monitor` class, 15 tests passing |
 | `cli.py` | Not started |
 | `main.py` | Not started |
 
+**Total: 51/51 tests passing**
+
 ## Progress
+
+### Session 4 — 2026-03-23
+- Branched to `feat/clipboard-monitor`.
+- Implemented `Monitor` class in `monitor.py` with `ClipDatabase` dependency injection, graceful `Ctrl+C` handling via `run()`, and immediate `stop()` via `threading.Event`.
+- Created `requirements.txt` with `pyperclip>=1.8.0`.
+- Updated `docs/ARCH.md` monitor section with explicit poll-loop decision tree.
+- 15 new monitor tests; 51 total passing.
 
 ### Session 3 — 2026-03-23
 - Added `.claude/skills/write_and_run_test.md` custom skill for automated test writing and running.
@@ -40,10 +49,12 @@ A Python-based CLI Clipboard Manager that silently monitors your system clipboar
 quick-clip/
 ├── main.py              # Entry point (planned)
 ├── storage.py           # Database logic (complete)
-├── monitor.py           # Background clipboard monitor (planned)
+├── monitor.py           # Background clipboard monitor (complete)
 ├── cli.py               # User interface (planned)
+├── requirements.txt     # Python dependencies
 ├── tests/
-│   └── test_storage.py  # Storage tests (36 passing)
+│   ├── test_storage.py  # Storage tests (36 passing)
+│   └── test_monitor.py  # Monitor tests (15 passing)
 └── docs/
     ├── ARCH.md          # System architecture
     ├── CONVENTIONS.md   # Coding style (planned)
