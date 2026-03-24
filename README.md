@@ -6,10 +6,23 @@ A Python-based CLI Clipboard Manager that silently monitors your system clipboar
 
 | Module | Status |
 |---|---|
-| `storage.py` | Complete — 31 tests passing |
+| `storage.py` | Complete — `ClipDatabase` class, 31 tests passing |
 | `monitor.py` | Not started |
 | `cli.py` | Not started |
 | `main.py` | Not started |
+
+## Progress
+
+### Session 2 — 2026-03-23
+- Refactored `storage.py` to a `ClipDatabase` class; module-level shim preserves existing API.
+- Added `conftest.py` to fix `ModuleNotFoundError` when running pytest from the repo root.
+- Added `.claude/skills/health_check.md` and `.claude/skills/summarize_progress.md` as custom project skills.
+- All 31 storage tests pass on Python 3.9.
+
+### Session 1 — 2026-03-23
+- Initial implementation of `storage.py` with SQLite backend (WAL mode, comma-wrapped tags, microsecond timestamps).
+- Fixed Python 3.9 union-type incompatibility (`X | Y` → `Optional[X]`).
+- Fixed non-deterministic test ordering caused by second-precision timestamps.
 
 ## Tech Stack
 

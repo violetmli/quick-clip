@@ -1,0 +1,23 @@
+# QuickClip — Development Progress
+
+---
+
+## [2026-03-23] Refactor storage to ClipDatabase class + project skills
+
+### Changes
+
+- `storage.py` — Refactored from a flat module of functions into a `ClipDatabase` class that owns the SQLite connection (`self._conn`) and a `threading.Lock` (`self._lock`). All CRUD logic (`save_clip`, `get_clips`, `get_clip_by_id`, `delete_clip`, `add_tag`, `search_clips`) moved to instance methods. A module-level singleton (`_db`) and thin shim functions preserve the existing public API so `monitor.py` and `cli.py` can call `storage.save_clip()` etc. without instantiating anything directly.
+
+- `conftest.py` — Created at the project root to insert the project directory onto `sys.path`, allowing `import storage` to resolve when pytest collects tests from the `tests/` subdirectory.
+
+- `.claude/skills/health_check.md` — Added a custom Claude Code skill: "Project Health Check". When invoked, it reads `docs/ERROR_LOG.md` for unresolved bugs, compares `main.py` against `docs/ARCH.md` for architectural gaps, and outputs the top 3 priority tasks for the next session.
+
+- `.claude/skills/summarize_progress.md` — Added a custom Claude Code skill: "Summarize Progress". When invoked, it appends a dated entry to this file, updates the Progress section of `README.md`, commits all session changes, and prompts for `/clear`.
+
+### Problems & Solutions
+
+- **Problem:** `pytest tests/test_storage.py` raised `ModuleNotFoundError: No module named 'storage'`. The test file uses `import storage` but pytest's working directory was the repo root and `tests/` was not on `sys.path`.
+  **Fix:** Created `conftest.py` at the repo root with `sys.path.insert(0, os.path.dirname(__file__))`. pytest auto-discovers and executes `conftest.py` before collection, making `storage` importable in all test files.
+
+- **Problem:** The `test_operations_fail_without_init` test resets state by setting `storage._conn = None` (not `storage._db`). A naive `_get_db()` that only checked `_db is None` would have let `_db.save_clip()` succeed on a stale instance, silently breaking the test.
+  **Fix:** `_get_db()` guards on `_conn is None or _db is None`, so setting `storage._conn = None` is sufficient to trigger the expected `RuntimeError` — no test changes required.
