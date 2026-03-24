@@ -68,6 +68,21 @@ This document records key architectural and implementation decisions made during
 
 ---
 
+## 7. 1-Second Default Polling Interval in `Monitor`
+
+**Decision:** Default `interval=1.0` second in `Monitor.__init__`.
+
+**Alternatives considered:** 0.5 s, 2 s, configurable-only (no default).
+
+**Rationale:**
+- **Responsiveness vs. CPU cost.** At 1 s the monitor wakes once per second, consuming negligible CPU (a single `pyperclip.paste()` call and a string comparison). Sub-second polling (e.g. 0.5 s) doubles wake-ups with no perceptible benefit for human-speed copy actions.
+- **Clipboard latency tolerance.** A user who copies something and immediately switches context will have their clip captured within at most 1 second — imperceptible in practice.
+- **pyperclip overhead.** `pyperclip.paste()` on macOS shells out to `pbpaste`. At 1 s intervals this is one subprocess per second; at 0.1 s it would be 10, which is wasteful for a background daemon.
+- **`threading.Event.wait(interval)` vs `time.sleep`.** Using `_stop_event.wait(interval)` means `stop()` wakes the loop immediately regardless of where it is in the interval — so the 1 s interval does not slow down clean shutdown.
+- **Configurability.** The interval is a constructor parameter, so callers (e.g. `main.py`, tests) can override it. The 1 s default is a sensible production value; tests use `interval=0.0`.
+
+---
+
 ## 6. `from __future__ import annotations` + `Optional[X]`
 
 **Decision:** Use `from __future__ import annotations` and `typing.Optional` instead of the `X | Y` union syntax.

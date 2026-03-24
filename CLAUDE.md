@@ -10,6 +10,7 @@ A Python-based CLI Clipboard Manager.
 
 ## Build/Test Commands
 - Run: `python main.py`
+- Start background recording: `python monitor.py`
 - Test: `pytest`
 
 ## Communication Style
