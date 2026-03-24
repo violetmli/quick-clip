@@ -2,6 +2,27 @@
 
 ---
 
+## [2026-03-23] Implement Monitor class + branch feat/clipboard-monitor
+
+### Changes
+
+- `monitor.py` — Replaced module-level functions with a `Monitor` class that accepts a `ClipDatabase` instance as a constructor dependency. Exposes `start()` (daemon thread), `stop()` (signals via `threading.Event` and joins), and `run()` (blocking, exits cleanly on `KeyboardInterrupt`). Uses `_stop_event.wait(interval)` instead of `time.sleep` so `stop()` wakes the loop immediately. Handles non-text clipboard data and content exceeding `MAX_CONTENT_LENGTH` (100 KB) silently.
+
+- `tests/test_monitor.py` — Full test suite for the `Monitor` class: 15 tests across save behaviour (new text, dedup, empty, oversized), error handling (pyperclip exceptions, non-string returns), `start`/`stop` lifecycle, and `run`/`KeyboardInterrupt`. All 51 tests (15 monitor + 36 storage) pass.
+
+- `docs/ARCH.md` — Updated `monitor.py` subsection with an explicit 6-step poll-loop decision tree documenting when each condition skips vs. saves.
+
+- `requirements.txt` — Created; pins `pyperclip>=1.8.0`.
+
+- `CLAUDE.md` — Added Communication Style section instructing Claude to address the user as "V" at the start of each task.
+
+### Problems & Solutions
+
+- **Problem:** `test_two_different_texts_both_saved` failed because the `_run_loop_once` test helper called `next(paste_iter)` inside `fake_sleep` to detect loop end — consuming the second paste value before the loop could read it.
+  **Fix:** Changed `fake_sleep` to count sleep calls and stop after `len(paste_values)` calls instead of peeking at the iterator. Each loop iteration produces exactly one sleep call, making the count a reliable termination signal.
+
+---
+
 ## [2026-03-23] Write and Run Test skill + edge-case test coverage
 
 ### Changes

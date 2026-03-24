@@ -12,6 +12,9 @@ A Python-based CLI Clipboard Manager.
 - Run: `python main.py`
 - Test: `pytest`
 
+## Communication Style
+- Always address the user as "V" at the start of each task.
+
 ## Guidance for Claude
 - Refer to [docs/ARCH.md](docs/ARCH.md) for system design.
 - Refer to [docs/CONVENTIONS.md](docs/CONVENTIONS.md) for coding style.

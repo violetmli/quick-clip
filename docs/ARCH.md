@@ -62,13 +62,33 @@ Tags are stored with leading and trailing commas (`,tag1,tag2,`) so that `LIKE '
 
 ### `monitor.py` — Background Clipboard Monitor
 
-- Poll `pyperclip.paste()` on a configurable interval (default: **1 second**).
-- Compare against an in-memory `last_seen` variable to detect changes; skip identical consecutive values (in-process deduplication).
-- Call `storage.save_clip(content)` on each new unique value.
-- Skip content exceeding `MAX_CONTENT_LENGTH` (default: 100 KB).
-- Wrap `pyperclip.paste()` in `try/except` to gracefully handle non-text clipboard content (images, binary).
-- Run as `threading.Thread(daemon=True)` — exits automatically when the parent process exits.
-- Exposes a single public function: `start_monitor() -> threading.Thread`.
+Runs as `threading.Thread(daemon=True)` — exits automatically when the parent process exits. Exposes a single public function: `start_monitor(interval=1.0) -> threading.Thread`.
+
+**Poll loop** (repeats every `interval` seconds, default: **1.0**):
+
+```
+1. try:
+       content = pyperclip.paste()
+   except Exception:
+       # Non-text clipboard data (images, binary) or clipboard unavailable
+       sleep(interval) → continue
+
+2. if not isinstance(content, str) or content == "":
+       skip → sleep(interval) → continue
+
+3. if content == last_seen:
+       skip (in-memory deduplication) → sleep(interval) → continue
+
+4. if len(content) > MAX_CONTENT_LENGTH (100 KB):
+       skip → sleep(interval) → continue
+
+5. storage.save_clip(content)   # persists to SQLite via ClipDatabase
+   last_seen = content
+
+6. sleep(interval)
+```
+
+`last_seen` is initialised to `""` so the first non-empty clipboard value is always captured. Deduplication state resets on process restart.
 
 **Dependencies:** `storage`, `pyperclip`. Must **not** import `cli`.
 
