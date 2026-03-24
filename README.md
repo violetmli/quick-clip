@@ -6,12 +6,16 @@ A Python-based CLI Clipboard Manager that silently monitors your system clipboar
 
 | Module | Status |
 |---|---|
-| `storage.py` | Complete — `ClipDatabase` class, 31 tests passing |
+| `storage.py` | Complete — `ClipDatabase` class, 36 tests passing |
 | `monitor.py` | Not started |
 | `cli.py` | Not started |
 | `main.py` | Not started |
 
 ## Progress
+
+### Session 3 — 2026-03-23
+- Added `.claude/skills/write_and_run_test.md` custom skill for automated test writing and running.
+- Expanded `tests/test_storage.py` with 5 edge-case tests (36 total, all passing).
 
 ### Session 2 — 2026-03-23
 - Refactored `storage.py` to a `ClipDatabase` class; module-level shim preserves existing API.
@@ -39,7 +43,7 @@ quick-clip/
 ├── monitor.py           # Background clipboard monitor (planned)
 ├── cli.py               # User interface (planned)
 ├── tests/
-│   └── test_storage.py  # Storage tests (31 passing)
+│   └── test_storage.py  # Storage tests (36 passing)
 └── docs/
     ├── ARCH.md          # System architecture
     ├── CONVENTIONS.md   # Coding style (planned)

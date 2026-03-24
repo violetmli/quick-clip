@@ -2,6 +2,21 @@
 
 ---
 
+## [2026-03-23] Write and Run Test skill + edge-case test coverage
+
+### Changes
+
+- `.claude/skills/write_and_run_test.md` — Added a new custom Claude Code skill: "Write and Run Test". When invoked, it identifies the most recently developed untested source file, writes unit tests for all uncovered methods using pytest, runs the tests, and loops — logging failures to `docs/ERROR_LOG.md` and fixing code — until all tests pass.
+
+- `tests/test_storage.py` — Added 5 edge-case tests for previously uncovered behaviors: `test_save_clip_empty_string`, `test_add_tag_strips_whitespace`, `test_get_clips_tag_strips_whitespace`, `test_get_clips_tag_with_comma_raises`, `test_search_clips_empty_query_returns_all`. Total test count: 36.
+
+### Problems & Solutions
+
+- **Problem:** The `/write_and_run_test` slash command returned "Unknown skill" because the Claude Code `Skill` tool only resolves built-in harness skills, not project-level `.claude/skills/*.md` files.
+  **Fix:** Project-level skills are invoked by reading and executing the markdown file directly. No harness registration is needed — Claude recognizes the invocation phrase and runs the skill steps manually.
+
+---
+
 ## [2026-03-23] Refactor storage to ClipDatabase class + project skills
 
 ### Changes

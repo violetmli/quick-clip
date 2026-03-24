@@ -267,3 +267,41 @@ def test_operations_fail_without_init():
     with pytest.raises(RuntimeError, match="init_db"):
         storage.save_clip("no db")
     storage._conn = original
+
+
+# ---------------------------------------------------------------------------
+# edge cases
+# ---------------------------------------------------------------------------
+
+def test_save_clip_empty_string():
+    clip_id = storage.save_clip("")
+    clip = storage.get_clip_by_id(clip_id)
+    assert clip is not None
+    assert clip["content"] == ""
+
+
+def test_add_tag_strips_whitespace():
+    clip_id = storage.save_clip("whitespace tag")
+    storage.add_tag(clip_id, "  work  ")
+    clips = storage.get_clips(tag="work")
+    assert any(c["id"] == clip_id for c in clips)
+
+
+def test_get_clips_tag_strips_whitespace():
+    clip_id = storage.save_clip("tagged clip")
+    storage.add_tag(clip_id, "python")
+    clips = storage.get_clips(tag="  python  ")
+    assert len(clips) == 1
+    assert clips[0]["id"] == clip_id
+
+
+def test_get_clips_tag_with_comma_raises():
+    with pytest.raises(ValueError):
+        storage.get_clips(tag="bad,tag")
+
+
+def test_search_clips_empty_query_returns_all():
+    storage.save_clip("alpha")
+    storage.save_clip("beta")
+    results = storage.search_clips("")
+    assert len(results) == 2
